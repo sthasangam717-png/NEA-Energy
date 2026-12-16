@@ -35,3 +35,7 @@ On launch, the app displays a full-screen Nea Energy green splash with the white
 - Session entry now captures start/stop meter readings and start/end times; kWh is calculated from meter readings when both are provided, and session duration is calculated automatically.
 
 - Charging date, start time, and end time are editable for every new session. The selected date/time is shown in history and Charge Details; overnight sessions are supported.
+
+
+## Admin record management
+Admin Mode includes Manage Charging Records. The administrator can edit transaction ID, tag, charging date, start/end times, meter readings, kWh, and per-session rate, or delete a record. Totals recalculate as kWh × rate. Wallet balance adjusts by the difference when editing and is refunded when deleting. Accountant Mode remains read-only.
