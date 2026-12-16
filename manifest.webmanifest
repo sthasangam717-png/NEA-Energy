@@ -1,0 +1,16 @@
+{
+  "name": "Nea Energy",
+  "short_name": "Nea Energy",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#20ad00",
+  "theme_color": "#20ad00",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
