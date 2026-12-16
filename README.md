@@ -1,41 +1,24 @@
-# Nea Energy — Android installable app prototype
+# Nea Energy — Native Android build source
 
-This is an installable Progressive Web App (PWA) designed for Android Chrome.
+This is the native Android wrapper project for the Nea Energy app. It packages the latest web interface inside an Android WebView and uses AndroidX BiometricPrompt to protect Admin Mode with the device's enrolled strong biometric (fingerprint on supported Pixel devices). If biometric authentication is unavailable or cancelled, the app falls back to the Admin PIN configured in the app's Settings.
 
-## Install on Android
-1. Put these files on an HTTPS host (for example, a private Vercel deployment).
-2. Open the deployed URL in Chrome on your Android phone.
-3. Tap Chrome's menu (⋮) → **Install app** or **Add to Home screen**.
-4. Launch it from your home screen.
+## Build APK in GitHub Actions (phone-friendly)
+1. Upload the contents of this folder into the root of your existing `NEA-Energy` GitHub repository. Keep the existing GitHub Pages files at repository root; this project adds `app/`, Gradle files and `.github/workflows/` alongside them.
+2. Commit the upload.
+3. Open the repository's **Actions** tab and select **Build Nea Energy APK**.
+4. Wait for the workflow to finish successfully.
+5. Open the completed workflow run, find **Artifacts**, and download `Nea-Energy-Android-APK`.
+6. Extract the downloaded artifact ZIP on Android and install `app-debug.apk`. Android may ask you to allow Chrome/GitHub to install unknown apps.
 
-## Included
-- Green EV wallet home screen inspired by the supplied reference.
-- Nearby Stations card omitted, as requested.
-- Wallet balance and manual wallet loading.
-- Manual charging records with a default tariff of **Rs. 18 per kWh**.
-- Hidden Accountant Mode and Admin Access in the top-right three-dot menu.
-- Separate PINs configured in Settings.
-- Accountant Mode is view-only in the interface.
-- Admin can change the tariff.
-- Local data persistence and JSON backup export.
+## Included behaviour
+- Native Android launcher app named Nea Energy.
+- App loads the bundled local HTML, so the app does not depend on GitHub Pages to run.
+- Admin Mode requests native biometric authentication; successful biometric verification opens Admin Mode. If biometric is not enrolled, unavailable, or cancelled, Admin PIN is requested as fallback.
+- Accountant Mode remains PIN-protected and read-only in the interface.
+- App data is stored locally in WebView local storage on this phone. Export a backup from Settings before uninstalling or clearing app data.
 
-## Important limitations
-- This is a local prototype, not connected to a real EV charger, payment gateway, QR backend, or cloud database.
-- “Start Charging” currently records a manually entered tag ID and kWh; it does not activate a physical charger.
-- Data is stored in this browser on this phone. Clearing browser data can erase it; use Export charging data for backups.
-- PIN protection here is a prototype convenience, not production-grade security. Before real accountant/admin use, add server-side authentication and database permissions.
-- Wallet loads are manual demo entries, not real payments.
-
-
-## Splash screen
-On launch, the app displays a full-screen Nea Energy green splash with the white two-line wordmark and rotating loading ring, modeled on the supplied video.
-
-- Individual Charge Details screen with transaction ID, energy, rate, total, and meter/time fields (unavailable manual-entry fields show a dash or Not recorded).
-
-- Session entry now captures start/stop meter readings and start/end times; kWh is calculated from meter readings when both are provided, and session duration is calculated automatically.
-
-- Charging date, start time, and end time are editable for every new session. The selected date/time is shown in history and Charge Details; overnight sessions are supported.
-
-
-## Admin record management
-Admin Mode includes Manage Charging Records. The administrator can edit transaction ID, tag, charging date, start/end times, meter readings, kWh, and per-session rate, or delete a record. Totals recalculate as kWh × rate. Wallet balance adjusts by the difference when editing and is refunded when deleting. Accountant Mode remains read-only.
+## Important limitations before real-world use
+- This is a debug APK workflow, not a Play Store release/signing setup.
+- The current app's PINs and local records are prototype-grade. Anyone with sufficient device/debug access or modified app files may bypass client-side controls. Keep the phone secured and export backups.
+- The app is a manual charging/wallet record tool; it does not communicate with physical EV chargers or payment systems.
+- The project requires a successful GitHub Actions build before an APK exists. No compiled APK is included in this source ZIP.
