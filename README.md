@@ -31,3 +31,7 @@ This is an installable Progressive Web App (PWA) designed for Android Chrome.
 On launch, the app displays a full-screen Nea Energy green splash with the white two-line wordmark and rotating loading ring, modeled on the supplied video.
 
 - Individual Charge Details screen with transaction ID, energy, rate, total, and meter/time fields (unavailable manual-entry fields show a dash or Not recorded).
+
+- Session entry now captures start/stop meter readings and start/end times; kWh is calculated from meter readings when both are provided, and session duration is calculated automatically.
+
+- Charging date, start time, and end time are editable for every new session. The selected date/time is shown in history and Charge Details; overnight sessions are supported.
