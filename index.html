@@ -50,6 +50,14 @@ input{width:100%;border:1px solid #dfe5df;border-radius:12px;padding:14px;margin
 .splash-spinner{width:25px;height:25px;border:2px solid #ffffff45;border-top-color:#fff;border-right-color:#fff;border-radius:50%;margin-top:39px;animation:splashspin .8s linear infinite}
 @keyframes splashspin{to{transform:rotate(360deg)}}
 
+
+.detail-summary{background:#fff;border-radius:25px;padding:25px;display:flex;align-items:center;gap:22px;margin:4px 0 30px;box-shadow:0 6px 18px #00000008}
+.detail-ring{width:108px;height:108px;border-radius:50%;border:8px solid #dff0da;border-top-color:#20ad00;border-right-color:#20ad00;border-bottom-color:#20ad00;display:grid;place-items:center;color:#159400;font-size:21px;font-weight:700;flex-shrink:0}
+.detail-id{color:#858b87;font-size:18px;margin-bottom:12px}.detail-amount{font-size:31px;color:#e35b62;font-weight:700;white-space:nowrap}.detail-energy{display:inline-block;background:#f2f5f2;border-radius:10px;padding:9px 13px;margin-top:12px;font-weight:600}
+.detail-heading{font-size:18px;font-weight:700;margin:0 4px 20px}.detail-table{background:#fff;border-radius:23px;overflow:hidden;box-shadow:0 5px 16px #00000007}
+.detail-row{min-height:70px;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #f0f1f0}.detail-row:last-child{border-bottom:0}.detail-label{color:#858b87;font-size:17px}.detail-value{font-size:18px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.session{cursor:pointer}.backline{display:flex;align-items:center;gap:18px;background:var(--green);color:#fff;margin:-26px -22px 27px;padding:20px 22px;font-size:23px;font-weight:600;box-shadow:0 3px 6px #0002}.backline button{background:none;color:#fff;font-size:28px;padding:0 4px}
+
 @media(max-width:380px){main{padding:22px 15px}.header{padding-left:17px;padding-right:17px}.quick{gap:8px}.quick button{font-size:14px}.start{padding:16px}.start .tileicon{width:70px;height:70px}.start strong{font-size:20px}.amount{font-size:16px}}
 </style>
 </head>
@@ -88,6 +96,10 @@ input{width:100%;border:1px solid #dfe5df;border-radius:12px;padding:14px;margin
   <div class="history-head"><h2>Recent Charging</h2><button class="seeall" data-page="history">See all ›</button></div>
   <div id="recentList"></div>
 </section>
+<section class="page" id="detailsPage">
+ <div class="backline"><button id="detailBack" aria-label="Back">‹</button>Charge Details</div>
+ <div id="chargeDetailContent"></div>
+</section>
 <section class="page" id="loadPage">
   <h2 class="page-title">Load Wallet</h2>
   <div class="panel"><div class="muted">Current balance</div><div class="big green" id="loadBalance">Rs. 0.00</div><label>Amount (Rs.)</label><input id="loadAmount" type="number" min="1" placeholder="Enter amount"><button class="action" id="confirmLoad">Add to wallet</button><p class="muted">Demo mode: wallet loads are recorded locally on this phone.</p></div>
@@ -124,7 +136,14 @@ function render(){
  const html=db.sessions.slice().reverse().map(s=>sessionCard(s)).join("")||'<div class="panel empty">No charging sessions yet.</div>';
  $("recentList").innerHTML=html;$("allHistory").innerHTML=html;$("accountantHistory").innerHTML=html;
 }
-function sessionCard(s){return `<div class="session"><div class="ring">${Math.round(s.kwh*100/40)}%</div><div class="sessionbody"><div class="sessiontop"><span class="sessiondate">${s.date}</span><span class="amount">${money(s.total)}</span></div><div class="energy">⚡ ${Number(s.kwh).toFixed(2)} kWh · ${s.tag}</div><div class="status">✓ Completed</div></div></div>`}
+function sessionCard(s){return `<div class="session" role="button" tabindex="0" onclick="openChargeDetails('${s.id}')"><div class="ring">${Math.round(s.kwh*100/40)}%</div><div class="sessionbody"><div class="sessiontop"><span class="sessiondate">${s.date}</span><span class="amount">${money(s.total)}</span></div><div class="energy">⚡ ${Number(s.kwh).toFixed(2)} kWh · ${s.tag}</div><div class="status">✓ Completed · Tap for details</div></div></div>`}
+function openChargeDetails(id){
+ const s=db.sessions.find(x=>x.id===id);if(!s)return;
+ const pct=Math.min(100,Math.round(s.kwh*100/40));
+ const rows=[['Transaction ID','#'+s.id],['Start Meter',s.startMeter||'—'],['Stop Meter',s.stopMeter||'—'],['Power Usage',Number(s.kwh).toFixed(2)+' KWH'],['Price',money(s.priceAtTime||db.price)+'/KWH'],['Total',money(s.total)],['Total Time',s.duration||'Not recorded']];
+ $('chargeDetailContent').innerHTML=`<div class="detail-summary"><div class="detail-ring">${pct}%</div><div><div class="detail-id">#${s.id}</div><div class="detail-amount">${money(s.total)}</div><div class="detail-energy">⚡ ${Number(s.kwh).toFixed(2)} KWH</div></div></div><h3 class="detail-heading">Session Details</h3><div class="detail-table">${rows.map(r=>`<div class="detail-row"><span class="detail-label">${r[0]}</span><span class="detail-value">${r[1]}</span></div>`).join('')}</div>`;
+ showPage('details');
+}
 function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const p=$(name+"Page");if(p)p.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("settingsMenu").classList.remove("show");render()}
 // Match the supplied reference: show a green Nea Energy splash with a rotating loader.
 window.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),1150));
@@ -141,7 +160,8 @@ document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
 function openModal(content){$("modal").innerHTML=content;$("modalBack").classList.add("show")}
 function closeModal(){$("modalBack").classList.remove("show")}
 $("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))closeModal()});
-function chargeDialog(){openModal(`<h3>Start Charging</h3><label>Charger tag ID</label><input id="chargeTag" placeholder="Enter tag ID"><label>Energy consumed (kWh)</label><input id="chargeKwh" type="number" min="0.01" step="0.01" placeholder="Enter kWh"><div class="panel"><span class="muted">Rate</span><div><b>${money(db.price)} / kWh</b></div><span class="muted">Total is calculated automatically.</span></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="action" id="saveCharge">Save session</button></div>`);$("saveCharge").onclick=()=>{let tag=$("chargeTag").value.trim(),kwh=Number($("chargeKwh").value);if(!tag||!kwh||kwh<=0){alert("Enter a tag ID and valid kWh.");return}let total=kwh*db.price;if(total>db.balance){alert("Insufficient wallet balance. Please load your wallet.");return}db.balance-=total;db.sessions.push({tag,kwh,total,date:new Date().toLocaleString()});save();closeModal();showPage("home")}}
+function chargeDialog(){openModal(`<h3>Start Charging</h3><label>Charger tag ID</label><input id="chargeTag" placeholder="Enter tag ID"><label>Energy consumed (kWh)</label><input id="chargeKwh" type="number" min="0.01" step="0.01" placeholder="Enter kWh"><div class="panel"><span class="muted">Rate</span><div><b>${money(db.price)} / kWh</b></div><span class="muted">Total is calculated automatically.</span></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="action" id="saveCharge">Save session</button></div>`);$("saveCharge").onclick=()=>{let tag=$("chargeTag").value.trim(),kwh=Number($("chargeKwh").value);if(!tag||!kwh||kwh<=0){alert("Enter a tag ID and valid kWh.");return}let total=kwh*db.price;if(total>db.balance){alert("Insufficient wallet balance. Please load your wallet.");return}db.balance-=total;db.sessions.push({id:String(Date.now()).slice(-6),tag,kwh,total,priceAtTime:db.price,date:new Date().toLocaleString()});save();closeModal();showPage("home")}}
+$("detailBack").onclick=()=>showPage("history");
 $("startCharging").onclick=chargeDialog;$("navScan").onclick=chargeDialog;
 $("headerLoad").onclick=()=>showPage("load");$("refreshBtn").onclick=render;
 $("confirmLoad").onclick=()=>{let a=Number($("loadAmount").value);if(!a||a<=0){alert("Enter a valid amount.");return}db.balance+=a;db.loads.push({amount:a,date:new Date().toLocaleString()});save();$("loadAmount").value="";showPage("wallet")};

@@ -29,3 +29,5 @@ This is an installable Progressive Web App (PWA) designed for Android Chrome.
 
 ## Splash screen
 On launch, the app displays a full-screen Nea Energy green splash with the white two-line wordmark and rotating loading ring, modeled on the supplied video.
+
+- Individual Charge Details screen with transaction ID, energy, rate, total, and meter/time fields (unavailable manual-entry fields show a dash or Not recorded).
