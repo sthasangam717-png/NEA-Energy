@@ -159,10 +159,14 @@ $("moreBtn").onclick=()=>$("settingsMenu").classList.toggle("show");$("menuBtn")
 document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
  const dest=b.dataset.menu;$("settingsMenu").classList.remove("show");
  if(dest==="settings"){showPage("settings");return}
- const pin=prompt(dest==="accountant"?"Enter accountant PIN":"Enter admin PIN");
  const saved=dest==="accountant"?db.accountantPin:db.adminPin;
  if(!saved){alert("No PIN set yet. Open Settings first and create the PIN.");showPage("settings");return}
- if(pin!==saved){alert("Incorrect PIN.");return}showPage(dest);
+ if(dest==="admin" && window.AndroidBridge && typeof window.AndroidBridge.authenticateAdmin === "function"){
+   window.__adminAuthDone=(ok)=>{if(ok){showPage("admin");return}const fallback=prompt("Fingerprint not verified. Enter Admin PIN instead:");if(fallback===saved){showPage("admin")}else if(fallback!==null){alert("Incorrect Admin PIN.")}};
+   window.AndroidBridge.authenticateAdmin();return;
+ }
+ const pin=prompt(dest==="accountant"?"Enter accountant PIN":"Enter admin PIN");
+ if(pin!==saved){if(pin!==null)alert("Incorrect PIN.");return}showPage(dest);
 });
 function openModal(content){$("modal").innerHTML=content;$("modalBack").classList.add("show")}
 function closeModal(){$("modalBack").classList.remove("show")}
