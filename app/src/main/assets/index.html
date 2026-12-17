@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#20ad00">
+<meta name="description" content="Personal EV charging wallet and history">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Nea Energy</title>
+<style>
+:root{--green:#20ad00;--green-dark:#159400;--pale:#e5f2e1;--bg:#f6f7f6;--muted:#858b87;--ink:#171b18;--white:#fff;--red:#e35b62}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:520px;margin:auto;min-height:100dvh;background:var(--bg);padding-bottom:92px;position:relative}
+.header{background:var(--green);color:#fff;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top) + 17px) 22px 30px;box-shadow:0 8px 18px #20ad0020}
+.topline{display:flex;align-items:center;gap:18px;font-size:21px;font-weight:600}
+.iconbtn{background:transparent;color:inherit;font-size:26px;padding:3px;line-height:1}
+.greeting{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.walletline{margin-top:27px;display:flex;align-items:center;justify-content:space-between}
+.walletlabel{font-size:16px;color:#e1f6dc}.balance{font-size:38px;font-weight:700;margin-top:9px}
+.wallet-actions{display:flex;align-items:center;gap:12px}.refresh{background:#ffffff35;border-radius:50%;width:56px;height:56px;color:#fff;font-size:24px}.loadbtn{background:#fff;color:var(--green-dark);border-radius:16px;padding:15px 21px;font-weight:700;font-size:18px}
+main{padding:26px 22px}
+.start{display:flex;align-items:center;gap:17px;background:#e4f0e1;border:2px solid #cce5c6;border-radius:28px;padding:22px 20px;margin:2px 0 42px;text-align:left;width:100%;color:var(--ink)}
+.start .tileicon{background:#cce9c4;color:var(--green);width:86px;height:86px;border-radius:22px;display:grid;place-items:center;font-size:36px;flex-shrink:0}
+.start strong{display:block;font-size:23px;margin-bottom:8px}.sub{color:#858b87;font-size:17px;line-height:1.35}.chev{margin-left:auto;color:var(--green);font-size:32px}
+.section-title{font-size:23px;font-weight:700;margin:0 0 27px 10px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:35px}
+.quick button{background:#fff;border-radius:22px;min-height:128px;box-shadow:0 5px 15px #00000008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;font-size:17px;font-weight:600;color:var(--ink)}
+.quick .qicon{font-size:34px;color:var(--green);line-height:1}
+.history-head{display:flex;align-items:center;justify-content:space-between;margin:0 8px 23px}.history-head h2{font-size:23px;margin:0}.seeall{color:var(--green-dark);font-weight:700;background:none;font-size:16px}
+.session{background:#fff;border-radius:24px;padding:20px 18px;margin-bottom:18px;display:flex;align-items:center;gap:15px;box-shadow:0 5px 16px #00000007}
+.ring{width:82px;height:82px;border:7px solid #e6e9e7;border-right-color:#737984;border-top-color:#737984;border-radius:50%;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.sessionbody{min-width:0;flex:1}.sessiontop{display:flex;gap:8px;align-items:center;justify-content:space-between}.sessiondate{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.amount{color:var(--red);font-size:19px;font-weight:700;white-space:nowrap}.energy{display:inline-block;background:#f2f5f2;border-radius:9px;padding:7px 10px;margin-top:12px;font-size:15px}.status{font-size:14px;color:#9da29f;margin-top:10px;text-align:right}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:86px;background:#fff;border-radius:25px 25px 0 0;box-shadow:0 -5px 24px #00000012;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:7px 8px calc(env(safe-area-inset-bottom) + 7px);z-index:5}
+.nav button{background:none;color:#969b98;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px}.nav button.active{color:var(--green-dark)}.nav .navicon{font-size:25px}.nav .scan{width:62px;height:62px;border-radius:50%;background:var(--green);color:#fff;font-size:28px;box-shadow:0 4px 8px #0002;margin-top:-24px}
+.page{display:none}.page.active{display:block}.page-title{font-size:25px;font-weight:700;margin:8px 0 20px}
+.panel{background:#fff;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 5px 16px #00000007}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.muted{color:var(--muted)}.green{color:var(--green-dark)}
+.action{background:var(--green);color:#fff;border-radius:13px;padding:13px 18px;font-weight:700}.secondary{background:#edf5eb;color:var(--green-dark);border-radius:13px;padding:12px 16px;font-weight:700}
+input{width:100%;border:1px solid #dfe5df;border-radius:12px;padding:14px;margin:7px 0 14px;background:#fff;color:var(--ink)}label{font-size:14px;font-weight:700}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:28px;font-weight:700}.empty{text-align:center;color:var(--muted);padding:30px 8px}
+.menu{position:absolute;right:20px;top:68px;background:#fff;border-radius:15px;box-shadow:0 8px 25px #0003;min-width:190px;z-index:10;display:none;overflow:hidden}.menu.show{display:block}.menu button{display:block;width:100%;text-align:left;background:#fff;padding:15px;color:var(--ink)}.menu button:active{background:#eef6ec}
+.modalback{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:22px;z-index:20}.modalback.show{display:flex}.modal{background:#fff;border-radius:22px;padding:22px;width:min(420px,100%);max-height:85dvh;overflow:auto}.modal h3{margin:0 0 12px}.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.danger{color:#c33;background:#fff0f0;border-radius:12px;padding:12px}
+
+#splash{position:fixed;inset:0;background:#20ad00;z-index:1000;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;transition:opacity .35s ease,visibility .35s ease}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-logo{font-size:25px;font-weight:800;line-height:.88;letter-spacing:-1px;text-transform:lowercase;text-align:left}
+.splash-logo span{display:block}
+.splash-underline{width:27px;height:3px;background:#fff;margin-top:7px;border-radius:4px}
+.splash-spinner{width:25px;height:25px;border:2px solid #ffffff45;border-top-color:#fff;border-right-color:#fff;border-radius:50%;margin-top:39px;animation:splashspin .8s linear infinite}
+@keyframes splashspin{to{transform:rotate(360deg)}}
+
+
+.detail-summary{background:#fff;border-radius:25px;padding:25px;display:flex;align-items:center;gap:22px;margin:4px 0 30px;box-shadow:0 6px 18px #00000008}
+.detail-ring{width:108px;height:108px;border-radius:50%;border:8px solid #dff0da;border-top-color:#20ad00;border-right-color:#20ad00;border-bottom-color:#20ad00;display:grid;place-items:center;color:#159400;font-size:21px;font-weight:700;flex-shrink:0}
+.detail-id{color:#858b87;font-size:18px;margin-bottom:12px}.detail-amount{font-size:31px;color:#e35b62;font-weight:700;white-space:nowrap}.detail-energy{display:inline-block;background:#f2f5f2;border-radius:10px;padding:9px 13px;margin-top:12px;font-weight:600}
+.detail-heading{font-size:18px;font-weight:700;margin:0 4px 20px}.detail-table{background:#fff;border-radius:23px;overflow:hidden;box-shadow:0 5px 16px #00000007}
+.detail-row{min-height:70px;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid #f0f1f0}.detail-row:last-child{border-bottom:0}.detail-label{color:#858b87;font-size:17px}.detail-value{font-size:18px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.session{cursor:pointer}.backline{display:flex;align-items:center;gap:18px;background:var(--green);color:#fff;margin:-26px -22px 27px;padding:20px 22px;font-size:23px;font-weight:600;box-shadow:0 3px 6px #0002}.backline button{background:none;color:#fff;font-size:28px;padding:0 4px}
+
+
+.admin-record{background:#fff;border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 3px 12px #00000008}.admin-record .meta{color:var(--muted);font-size:13px;margin-top:5px}.admin-record-actions{display:flex;gap:8px;margin-top:12px}.admin-record-actions button{flex:1}.admin-section-title{font-size:18px;font-weight:700;margin:24px 0 10px}
+@media(max-width:380px){main{padding:22px 15px}.header{padding-left:17px;padding-right:17px}.quick{gap:8px}.quick button{font-size:14px}.start{padding:16px}.start .tileicon{width:70px;height:70px}.start strong{font-size:20px}.amount{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="splash" aria-label="Nea Energy loading">
+  <div class="splash-logo"><span>nea</span><span>energy</span><div class="splash-underline"></div></div>
+  <div class="splash-spinner"></div>
+</div>
+<div class="app">
+<header class="header">
+  <div class="topline">
+    <button class="iconbtn" id="menuBtn" aria-label="Settings menu">☰</button>
+    <div class="greeting" id="greeting">Good morning</div>
+    <button class="iconbtn" id="moreBtn" aria-label="More settings">⋮</button>
+  </div>
+  <div class="walletline">
+    <div><div class="walletlabel">▣ &nbsp;My EV Wallet</div><div class="balance" id="balance">Rs. 0.00</div></div>
+    <div class="wallet-actions"><button class="refresh" id="refreshBtn">⟳</button><button class="loadbtn" id="headerLoad">＋ Load</button></div>
+  </div>
+  <div class="menu" id="settingsMenu">
+    <button data-menu="settings">⚙ Settings</button>
+    <button data-menu="accountant">Accountant Mode</button>
+    <button data-menu="admin">Admin Access</button>
+  </div>
+</header>
+<main>
+<section class="page active" id="homePage">
+  <button class="start" id="startCharging"><span class="tileicon">▦</span><span><strong>Start Charging</strong><span class="sub">Scan a charger QR or enter tag ID</span></span><span class="chev">›</span></button>
+  <h2 class="section-title">Quick Actions</h2>
+  <div class="quick">
+    <button data-page="load"><span class="qicon">＋</span>Load</button>
+    <button data-page="wallet"><span class="qicon">▣</span>Wallet</button>
+    <button data-page="history"><span class="qicon">◴</span>History</button>
+    <button data-page="profile"><span class="qicon">♟</span>Account</button>
+  </div>
+  <div class="history-head"><h2>Recent Charging</h2><button class="seeall" data-page="history">See all ›</button></div>
+  <div id="recentList"></div>
+</section>
+<section class="page" id="detailsPage">
+ <div class="backline"><button id="detailBack" aria-label="Back">‹</button>Charge Details</div>
+ <div id="chargeDetailContent"></div>
+</section>
+<section class="page" id="loadPage">
+  <h2 class="page-title">Load Wallet</h2>
+  <div class="panel"><div class="muted">Current balance</div><div class="big green" id="loadBalance">Rs. 0.00</div><label>Amount (Rs.)</label><input id="loadAmount" type="number" min="1" placeholder="Enter amount"><button class="action" id="confirmLoad">Add to wallet</button><p class="muted">Demo mode: wallet loads are recorded locally on this phone.</p></div>
+</section>
+<section class="page" id="walletPage">
+  <h2 class="page-title">My EV Wallet</h2><div class="panel"><div class="muted">Available balance</div><div class="big green" id="walletBalance">Rs. 0.00</div><button class="action" data-page="load">＋ Load wallet</button></div>
+  <div class="panel"><b>Charging tariff</b><div class="big">Rs. 18.00 <span class="muted" style="font-size:15px">/ kWh</span></div></div>
+</section>
+<section class="page" id="historyPage"><h2 class="page-title">Charging History</h2><div id="allHistory"></div></section>
+<section class="page" id="profilePage"><h2 class="page-title">Account</h2><div class="panel"><label>Your name</label><input id="userName" placeholder="Enter your name"><button class="action" id="saveName">Save profile</button></div><div class="panel"><b>App information</b><p class="muted">Local demo app · Tariff Rs. 18/kWh</p></div></section>
+<section class="page" id="accountantPage"><h2 class="page-title">Accountant Mode</h2><div class="panel"><div class="row"><b>View-only access</b><span class="green">● Active</span></div><p class="muted">Prices and records can be viewed but not edited.</p><div class="big green">Rs. 18.00 / kWh</div></div><div id="accountantHistory"></div></section>
+<section class="page" id="adminPage"><h2 class="page-title">Admin Dashboard</h2><div class="panel"><b>Charging price</b><label>Price per kWh (Rs.)</label><input id="priceInput" type="number" min="0" step="0.01" value="18"><button class="action" id="savePrice">Save charging price</button><p class="muted">New sessions use this rate. Editing an existing record lets you set its own rate.</p></div><div class="panel"><b>Manage Charging Records</b><p class="muted">Only Admin Mode can edit or delete sessions. Changes to a session's total adjust the wallet balance by the difference.</p><div id="adminRecords"></div></div><div class="panel"><b>Security</b><p class="muted">Set or change your accountant and admin PINs in Settings.</p><button class="secondary" id="pinSettings">PIN settings</button></div></section>
+<section class="page" id="settingsPage"><h2 class="page-title">Settings</h2><div class="panel"><b>Access controls</b><p class="muted">Set PINs for the hidden accountant and admin areas.</p><label>Accountant PIN</label><input id="accountantPin" type="password" inputmode="numeric" placeholder="Set accountant PIN"><label>Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" placeholder="Set admin PIN"><button class="action" id="savePins">Save PINs</button></div><div class="panel"><b>Data</b><button class="secondary" id="exportData">Export charging data</button></div></section>
+</main>
+<nav class="nav">
+ <button class="active" data-page="home"><span class="navicon">⌂</span>Home</button>
+ <button data-page="wallet"><span class="navicon">◧</span>Wallet</button>
+ <button class="scan" id="navScan">▦</button>
+ <button data-page="history"><span class="navicon">◴</span>History</button>
+ <button data-page="profile"><span class="navicon">♟</span>Profile</button>
+</nav>
+</div>
+<div class="modalback" id="modalBack"><div class="modal" id="modal"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const defaults={balance:48.26,price:18,name:"Sangam Shrestha",sessions:[],loads:[],accountantPin:"",adminPin:""};
+let db={...defaults,...JSON.parse(localStorage.getItem("evChargeData")||"{}")};
+function save(){localStorage.setItem("evChargeData",JSON.stringify(db));render()}
+function money(n){return "Rs. "+Number(n||0).toFixed(2)}
+function render(){
+ $("balance").textContent=money(db.balance);$("walletBalance").textContent=money(db.balance);$("loadBalance").textContent=money(db.balance);
+ $("greeting").textContent="Good morning, "+(db.name||"EV User");
+ $("priceInput").value=db.price;
+ const html=db.sessions.slice().reverse().map(s=>sessionCard(s)).join("")||'<div class="panel empty">No charging sessions yet.</div>';
+ $("recentList").innerHTML=html;$("allHistory").innerHTML=html;$("accountantHistory").innerHTML=html;
+ const adminRecords=$("adminRecords");if(adminRecords){adminRecords.innerHTML=db.sessions.length?db.sessions.slice().reverse().map(s=>`<div class="admin-record"><div class="row"><b>#${escapeHtml(s.id)}</b><b>${money(s.total)}</b></div><div>${escapeHtml(s.tag||"No tag")} · ${escapeHtml(s.date||s.chargeDate||"Date not set")}</div><div class="meta">${Number(s.kwh||0).toFixed(2)} kWh · ${money(s.priceAtTime??db.price)}/kWh</div><div class="admin-record-actions"><button class="secondary" onclick="editChargeRecord('${escapeHtml(s.id)}')">Edit</button><button class="danger" onclick="deleteChargeRecord('${escapeHtml(s.id)}')">Delete</button></div></div>`).join(""):'<div class="empty">No charging records yet.</div>';}
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function localParts(iso,dateFallback){if(iso){const d=new Date(iso);if(!Number.isNaN(d.getTime()))return {date:localDateValue(d),time:localTimeValue(d)}}return {date:dateFallback||localDateValue(),time:"00:00"}}
+function editChargeRecord(id){const s=db.sessions.find(x=>String(x.id)===String(id));if(!s)return;const st=localParts(s.startTime,s.chargeDate),et=localParts(s.endTime,s.chargeDate);const date=s.chargeDate||st.date;openModal(`<h3>Edit Charging Record</h3><label>Transaction ID</label><input id="editId" value="${escapeHtml(s.id)}"><label>Charger Tag ID</label><input id="editTag" value="${escapeHtml(s.tag||"")}"><label>Charging Date</label><input id="editDate" type="date" value="${date}"><div class="formgrid"><div><label>Start Time</label><input id="editStartTime" type="time" value="${st.time}"></div><div><label>End Time</label><input id="editEndTime" type="time" value="${et.time}"></div></div><div class="formgrid"><div><label>Start Meter</label><input id="editStartMeter" type="number" min="0" step="0.01" value="${s.startMeter??""}"></div><div><label>Stop Meter</label><input id="editStopMeter" type="number" min="0" step="0.01" value="${s.stopMeter??""}"></div></div><label>Power Usage (kWh)</label><input id="editKwh" type="number" min="0.01" step="0.01" value="${Number(s.kwh||0)}"><label>Price per kWh (Rs.)</label><input id="editPrice" type="number" min="0" step="0.01" value="${Number(s.priceAtTime??db.price)}"><p class="muted">Total is recalculated as kWh × price. Wallet balance is adjusted by the difference.</p><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="action" id="saveEditedRecord">Save changes</button></div>`);const sm=$("editStartMeter"),em=$("editStopMeter"),k=$("editKwh");const auto=()=>{if(sm.value!==""&&em.value!==""&&Number(em.value)>Number(sm.value))k.value=(Number(em.value)-Number(sm.value)).toFixed(2)};sm.addEventListener("input",auto);em.addEventListener("input",auto);$("saveEditedRecord").onclick=()=>{const newId=$("editId").value.trim(),tag=$("editTag").value.trim(),chargeDate=$("editDate").value,sc=$("editStartTime").value,ec=$("editEndTime").value,startMeter=sm.value===""?null:Number(sm.value),stopMeter=em.value===""?null:Number(em.value),kwh=Number(k.value),price=Number($("editPrice").value);if(!newId||!tag||!chargeDate||!sc||!ec||!Number.isFinite(kwh)||kwh<=0||!Number.isFinite(price)||price<0){alert("Complete all required fields with valid values.");return}if(db.sessions.some(x=>String(x.id)===newId&&x!==s)){alert("That transaction ID is already in use.");return}if(startMeter!==null&&stopMeter!==null&&stopMeter<=startMeter){alert("Stop Meter must be greater than Start Meter.");return}let endDate=chargeDate;if(ec<sc){const d=new Date(chargeDate+"T00:00:00");d.setDate(d.getDate()+1);endDate=localDateValue(d)}const startDT=new Date(chargeDate+"T"+sc),endDT=new Date(endDate+"T"+ec);if(endDT<startDT){alert("End time must be after start time.");return}const total=Number((kwh*price).toFixed(2)),difference=Number((total-Number(s.total||0)).toFixed(2));if(difference>db.balance){alert("Insufficient wallet balance to apply this higher session total.");return}db.balance-=difference;Object.assign(s,{id:newId,tag,chargeDate,startMeter,stopMeter,kwh,priceAtTime:price,total,startTime:startDT.toISOString(),endTime:endDT.toISOString(),duration:formatDuration(startDT,endDT),date:`${new Date(chargeDate+"T00:00:00").toLocaleDateString()} · ${sc}`});save();closeModal();showPage("admin")}}
+function deleteChargeRecord(id){const index=db.sessions.findIndex(x=>String(x.id)===String(id));if(index<0)return;const s=db.sessions[index];if(!confirm("Delete charging record #"+s.id+"? The charged amount will be returned to the wallet."))return;db.balance=Number((db.balance+Number(s.total||0)).toFixed(2));db.sessions.splice(index,1);save();showPage("admin")}
+function sessionCard(s){return `<div class="session" role="button" tabindex="0" onclick="openChargeDetails('${s.id}')"><div class="ring">${Math.round(s.kwh*100/40)}%</div><div class="sessionbody"><div class="sessiontop"><span class="sessiondate">${s.date}</span><span class="amount">${money(s.total)}</span></div><div class="energy">⚡ ${Number(s.kwh).toFixed(2)} kWh · ${s.tag}</div><div class="status">✓ Completed · Tap for details</div></div></div>`}
+function openChargeDetails(id){
+ const s=db.sessions.find(x=>x.id===id);if(!s)return;
+ const pct=Math.min(100,Math.round(s.kwh*100/40));
+ const rows=[['Transaction ID','#'+s.id],['Charging Date',s.chargeDate|| (s.startTime?new Date(s.startTime).toLocaleDateString():'Not recorded')],['Start Meter',s.startMeter!==null&&s.startMeter!==undefined?s.startMeter:'—'],['Stop Meter',s.stopMeter!==null&&s.stopMeter!==undefined?s.stopMeter:'—'],['Power Usage',Number(s.kwh).toFixed(2)+' KWH'],['Price',money(s.priceAtTime||db.price)+'/KWH'],['Total',money(s.total)],['Start Time',s.startTime?new Date(s.startTime).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not recorded'],['End Time',s.endTime?new Date(s.endTime).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Not recorded'],['Total Time',s.duration||'Not recorded']];
+ $('chargeDetailContent').innerHTML=`<div class="detail-summary"><div class="detail-ring">${pct}%</div><div><div class="detail-id">#${s.id}</div><div class="detail-amount">${money(s.total)}</div><div class="detail-energy">⚡ ${Number(s.kwh).toFixed(2)} KWH</div></div></div><h3 class="detail-heading">Session Details</h3><div class="detail-table">${rows.map(r=>`<div class="detail-row"><span class="detail-label">${r[0]}</span><span class="detail-value">${r[1]}</span></div>`).join('')}</div>`;
+ showPage('details');
+}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const p=$(name+"Page");if(p)p.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("settingsMenu").classList.remove("show");render()}
+// Match the supplied reference: show a green Nea Energy splash with a rotating loader.
+window.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),1150));
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("moreBtn").onclick=()=>$("settingsMenu").classList.toggle("show");$("menuBtn").onclick=()=>$("settingsMenu").classList.toggle("show");
+document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
+ const dest=b.dataset.menu;$("settingsMenu").classList.remove("show");
+ if(dest==="settings"){showPage("settings");return}
+ const saved=dest==="accountant"?db.accountantPin:db.adminPin;
+ if(!saved){alert("No PIN set yet. Open Settings first and create the PIN.");showPage("settings");return}
+ if(dest==="admin" && window.AndroidBridge && typeof window.AndroidBridge.authenticateAdmin === "function"){
+   window.__adminAuthDone=(ok)=>{if(ok){showPage("admin");return}const fallback=prompt("Fingerprint not verified. Enter Admin PIN instead:");if(fallback===saved){showPage("admin")}else if(fallback!==null){alert("Incorrect Admin PIN.")}};
+   window.AndroidBridge.authenticateAdmin();return;
+ }
+ const pin=prompt(dest==="accountant"?"Enter accountant PIN":"Enter admin PIN");
+ if(pin!==saved){if(pin!==null)alert("Incorrect PIN.");return}showPage(dest);
+});
+function openModal(content){$("modal").innerHTML=content;$("modalBack").classList.add("show")}
+function closeModal(){$("modalBack").classList.remove("show")}
+$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))closeModal()});
+function localDateTimeValue(d=new Date()){const pad=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function localDateValue(d=new Date()){const pad=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function localTimeValue(d=new Date()){const pad=n=>String(n).padStart(2,"0");return `${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function formatDuration(start,end){if(!start||!end)return "Not recorded";const ms=new Date(end)-new Date(start);if(!Number.isFinite(ms)||ms<0)return "Invalid time range";const mins=Math.round(ms/60000),h=Math.floor(mins/60),m=mins%60;return h?`${h} hour${h===1?"":"s"}${m?` ${m} min`:""}`:`${m} min`}
+function chargeDialog(){const now=new Date(),today=localDateValue(now),time=localTimeValue(now);openModal(`<h3>Start Charging / Add Session</h3><label>Charger tag ID</label><input id="chargeTag" placeholder="Enter tag ID"><label>Charging Date</label><input id="chargeDate" type="date" value="${today}"><div class="formgrid"><div><label>Start Meter</label><input id="chargeStartMeter" type="number" min="0" step="0.01" placeholder="Start reading"></div><div><label>Stop Meter</label><input id="chargeStopMeter" type="number" min="0" step="0.01" placeholder="Stop reading"></div></div><div class="formgrid"><div><label>Start Time</label><input id="chargeStartTime" type="time" value="${time}"></div><div><label>End Time</label><input id="chargeEndTime" type="time" value="${time}"></div></div><label>Power Usage (kWh) — enter manually if meter readings are unavailable</label><input id="chargeKwh" type="number" min="0.01" step="0.01" placeholder="Auto-calculated from meter readings"><div class="panel"><span class="muted">Rate</span><div><b>${money(db.price)} / kWh</b></div><span class="muted">Choose the charging date and times. If both meter readings are entered, kWh is calculated as Stop Meter − Start Meter. Duration is calculated from the times above.</span></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="action" id="saveCharge">Save session</button></div>`);
+ const startM=$("chargeStartMeter"),stopM=$("chargeStopMeter"),kwhInput=$("chargeKwh");const autoKwh=()=>{if(startM.value!==""&&stopM.value!==""){const delta=Number(stopM.value)-Number(startM.value);if(delta>0)kwhInput.value=delta.toFixed(2);else if(delta===0)kwhInput.value="";}};startM.addEventListener("input",autoKwh);stopM.addEventListener("input",autoKwh);
+ $("saveCharge").onclick=()=>{let tag=$("chargeTag").value.trim(),chargeDate=$("chargeDate").value,startMeter=startM.value===""?null:Number(startM.value),stopMeter=stopM.value===""?null:Number(stopM.value),kwh=Number(kwhInput.value),startClock=$("chargeStartTime").value,endClock=$("chargeEndTime").value;if(!tag||!kwh||kwh<=0){alert("Enter a tag ID and valid kWh, or enter valid start and stop meter readings.");return}if(!chargeDate||!startClock||!endClock){alert("Enter the charging date, start time and end time.");return}let startTime=`${chargeDate}T${startClock}`,endDate=chargeDate;if(endClock<startClock){const d=new Date(`${chargeDate}T00:00:00`);d.setDate(d.getDate()+1);endDate=localDateValue(d)}let endTime=`${endDate}T${endClock}`;if(startMeter!==null&&stopMeter!==null&&stopMeter<=startMeter){alert("Stop Meter must be greater than Start Meter.");return}if(new Date(endTime)<new Date(startTime)){alert("Enter a valid time range.");return}let total=kwh*db.price;if(total>db.balance){alert("Insufficient wallet balance. Please load your wallet.");return}db.balance-=total;const startDateTime=new Date(startTime),endDateTime=new Date(endTime);db.sessions.push({id:String(Date.now()).slice(-6),tag,kwh,total,priceAtTime:db.price,startMeter,stopMeter,chargeDate,startTime:startDateTime.toISOString(),endTime:endDateTime.toISOString(),duration:formatDuration(startDateTime,endDateTime),date:`${new Date(`${chargeDate}T00:00:00`).toLocaleDateString()} · ${startClock}`});save();closeModal();showPage("home")}}
+
+
+$("detailBack").onclick=()=>showPage("history");
+$("startCharging").onclick=chargeDialog;$("navScan").onclick=chargeDialog;
+$("headerLoad").onclick=()=>showPage("load");$("refreshBtn").onclick=render;
+$("confirmLoad").onclick=()=>{let a=Number($("loadAmount").value);if(!a||a<=0){alert("Enter a valid amount.");return}db.balance+=a;db.loads.push({amount:a,date:new Date().toLocaleString()});save();$("loadAmount").value="";showPage("wallet")};
+$("saveName").onclick=()=>{db.name=$("userName").value.trim()||"EV User";save();alert("Profile saved.")};
+$("savePrice").onclick=()=>{let p=Number($("priceInput").value);if(!Number.isFinite(p)||p<0){alert("Enter a valid price.");return}db.price=p;save();alert("Charging price updated.")};
+$("savePins").onclick=()=>{let a=$("accountantPin").value.trim(),b=$("adminPin").value.trim();if(a.length<4||b.length<4){alert("Both PINs must be at least 4 digits.");return}db.accountantPin=a;db.adminPin=b;save();$("accountantPin").value="";$("adminPin").value="";alert("PINs saved. Keep them private.")};
+$("pinSettings").onclick=()=>showPage("settings");
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ev-charging-backup.json";a.click();URL.revokeObjectURL(url)};
+$("userName").value=db.name;render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+</script>
+</body></html>
