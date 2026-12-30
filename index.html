@@ -12,6 +12,16 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
 button,input{font:inherit}button{cursor:pointer;border:0}
 .app{max-width:520px;margin:auto;min-height:100dvh;background:var(--bg);padding-bottom:92px;position:relative}
+/* Charge Details uses the clean, standalone layout from the supplied reference. */
+body.details-open .app{padding-bottom:0}
+body.details-open .header,body.details-open .nav{display:none}
+body.details-open main{padding:0 24px 28px}
+body.details-open .backline{margin:0 -24px 28px;padding:20px 24px;min-height:70px}
+body.details-open .detail-summary{padding:24px;border-radius:24px;gap:22px;margin:0 0 28px}
+body.details-open .detail-ring{width:108px;height:108px}
+body.details-open .detail-heading{margin:0 4px 20px}
+body.details-open .detail-row{min-height:70px;padding:17px 22px}
+@media(max-width:380px){body.details-open main{padding-left:20px;padding-right:20px}body.details-open .backline{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}body.details-open .detail-summary{padding:20px;gap:18px}body.details-open .detail-ring{width:96px;height:96px}body.details-open .detail-amount{font-size:27px}}
 .header{background:var(--green);color:#fff;border-radius:0 0 34px 34px;padding:calc(env(safe-area-inset-top) + 17px) 22px 30px;box-shadow:0 8px 18px #20ad0020}
 .topline{display:flex;align-items:center;gap:18px;font-size:21px;font-weight:600}
 .iconbtn{background:transparent;color:inherit;font-size:26px;padding:3px;line-height:1}
@@ -168,11 +178,11 @@ function sessionCard(s){const pct=getChargePercent(s);return `<div class="sessio
 function openChargeDetails(id){
  const s=db.sessions.find(x=>String(x.id)===String(id));if(!s)return;
  const pct=getChargePercent(s);
- const rows=[["Transaction ID","#"+escapeHtml(s.id)],["Charging Date",escapeHtml(s.chargeDate||(s.startTime?new Date(s.startTime).toLocaleDateString():"Not recorded"))],["Charge Percentage",pct+"%"],["Start Meter",s.startMeter!==null&&s.startMeter!==undefined?s.startMeter:"—"],["Stop Meter",s.stopMeter!==null&&s.stopMeter!==undefined?s.stopMeter:"—"],["Power Usage",Number(s.kwh||0).toFixed(2)+" KWH"],["Price",money(s.priceAtTime??db.price)+"/KWH"],["Total",money(s.total)],["Start Time",s.startTime?new Date(s.startTime).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"Not recorded"],["End Time",s.endTime?new Date(s.endTime).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"Not recorded"],["Total Time",escapeHtml(s.duration||"Not recorded")]];
+ const rows=[["Transaction ID","#"+escapeHtml(s.id)],["Start Meter",s.startMeter!==null&&s.startMeter!==undefined?s.startMeter:"—"],["Stop Meter",s.stopMeter!==null&&s.stopMeter!==undefined?s.stopMeter:"—"],["Power Usage",Number(s.kwh||0).toFixed(2)+" KWH"],["Price",money(s.priceAtTime??db.price)+"/KWH"],["Total",money(s.total)],["Total Time",escapeHtml(s.duration||"Not recorded")]];
  $("chargeDetailContent").innerHTML=`<div class="detail-summary"><div class="detail-ring" style="--pct:${pct}"><span>${pct}%</span></div><div><div class="detail-id">#${escapeHtml(s.id)}</div><div class="detail-amount">${money(s.total)}</div><div class="detail-energy">⚡ ${Number(s.kwh||0).toFixed(2)} KWH</div></div></div><h3 class="detail-heading">Session Details</h3><div class="detail-table">${rows.map(r=>`<div class="detail-row"><span class="detail-label">${r[0]}</span><span class="detail-value">${r[1]}</span></div>`).join("")}</div>`;
  showPage("details");
 }
-function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const p=$(name+"Page");if(p)p.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("settingsMenu").classList.remove("show");render()}
+function showPage(name){document.body.classList.toggle("details-open",name==="details");document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const p=$(name+"Page");if(p)p.classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("settingsMenu").classList.remove("show");render();window.scrollTo(0,0)}
 window.addEventListener("load",()=>setTimeout(()=>$("splash").classList.add("hide"),1150));
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("moreBtn").onclick=()=>$("settingsMenu").classList.toggle("show");$("menuBtn").onclick=()=>$("settingsMenu").classList.toggle("show");
